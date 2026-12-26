@@ -14,6 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.db import engine, get_session
+from app.routers import api_auth
 
 
 @asynccontextmanager
@@ -26,6 +27,7 @@ async def lifespan(app: FastAPI):
 def create_app() -> FastAPI:
     """Build and return a configured FastAPI application."""
     app = FastAPI(title="OptiCam", lifespan=lifespan)
+    app.include_router(api_auth.router)
 
     @app.get("/healthz")
     def healthz(session: Session = Depends(get_session)) -> dict:

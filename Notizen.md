@@ -182,3 +182,23 @@ In deiner Poetry/VENV-Shell, aus dem Projektordner:
    pytest              # läuft gegen opticam_test, migriert automatisch beim Start
    pytest -v
  ```
+---
+
+## Nach §8 einplanen: Generator-Realism-Fix (aus pgAdmin-Review)
+
+Beobachtet am 8d-Stand in pgAdmin (echte Lücken in generator/core.py):
+
+1. **customers.phone / contact_email / domain**: aktuell fast alle NULL. Soll: realistisch
+   füllen; §5.2 verlangt 5% benigne contact_email-Duplikate (rein zufällig).
+2. **time_logs.clock_in / clock_out**: aktuell alle NULL trotz hours_logged. Soll: Zeiten
+   erzeugen, hours_logged daraus konsistent ableiten, "clock-out before clock-in" nie.
+3. **orders.priority_flag**: aktuell alle False. Soll: optional Mix (~10-15% True), nicht kritisch.
+4. **components.order_id**: aktuell zufaellig, auch fuer status='stock'. Soll: stock -> NULL,
+   installed/scrapped -> order_id gesetzt (Semantik: Bauteil in Auftrag verbaut).
+
+Vorgehen: eigener TDD-Block ("Generator-Realism"), Tests zuerst:
+- test_time_logs_have_times
+- test_customers_have_contact_info
+- test_stock_components_have_no_order
+- (optional) test_priority_flag_mix
+Erst NACH Abschluss von §8 (Auth/RBAC).

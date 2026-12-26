@@ -178,3 +178,51 @@ def neo4j_driver():
     driver.close()
 
 
+
+@pytest.fixture()
+def seeded_user(test_engine: Engine):
+    """Insert an active test user into ``opticam_test`` and return it.
+
+    Committed (not just flushed) so the app's own session - created by
+    ``app_client`` on the same engine - can see the row. The table is
+    truncated on teardown so later tests start from an empty schema.
+    """
+    from sqlalchemy import text as _text
+    from sqlalchemy.orm import sessionmaker as _sessionmaker
+
+    from app.auth import hash_password
+    from app.models import User
+
+    factory = _sessionmaker(bind=test_engine, future=True)
+    session = factory()
+    try:
+        user = User(
+            username="testworker",
+            password_hash=hash_password("geheim123"),
+            role="WORKER",
+            full_name="Test Worker",
+            email="testworker@example.com",
+            is_active=True,
+            employment_type="regular",
+        )
+        session.add(user)
+        session.commit()
+        session.refresh(user)
+        user_id = user.id
+    finally:
+        session.close()
+
+    yield {
+        "id": user_id,
+        "username": "testworker",
+        "password": "geheim123",
+    }
+
+    cleanup = factory()
+    try:
+        cleanup.execute(
+            _text("TRUNCATE TABLE users RESTART IDENTITY CASCADE")
+        )
+        cleanup.commit()
+    finally:
+        cleanup.close()
