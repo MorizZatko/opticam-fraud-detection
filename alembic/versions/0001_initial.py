@@ -11,6 +11,7 @@ models (plural ``qa_protocols``, flat customer address, etc.).
 
 All PKs are BigInteger-backed sequences; timestamps are TIMESTAMPTZ.
 """
+
 from typing import Sequence, Union
 
 from alembic import op
@@ -86,9 +87,7 @@ def upgrade() -> None:
         sa.Column("clock_in", sa.DateTime(timezone=True), nullable=True),
         sa.Column("clock_out", sa.DateTime(timezone=True), nullable=True),
         sa.Column("hours_logged", sa.Numeric(precision=5, scale=2), nullable=False),
-        sa.Column(
-            "status", sa.Text(), nullable=False, server_default="submitted"
-        ),
+        sa.Column("status", sa.Text(), nullable=False, server_default="submitted"),
         sa.CheckConstraint("hours_logged > 0", name="ck_time_logs_hours_positive"),
         sa.CheckConstraint(
             "status IN ('submitted', 'flagged', 'approved', 'rejected')",

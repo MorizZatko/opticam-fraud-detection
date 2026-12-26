@@ -35,8 +35,16 @@ def test_seed_idempotent(seeded_csvs, test_engine):
         counts_first = {
             table: conn.execute(text(f"SELECT count(*) FROM {table}")).scalar_one()
             for table in (
-                "departments", "users", "projects", "time_logs", "customers",
-                "orders", "components", "qa_protocols", "rma_claims", "scrap_logs",
+                "departments",
+                "users",
+                "projects",
+                "time_logs",
+                "customers",
+                "orders",
+                "components",
+                "qa_protocols",
+                "rma_claims",
+                "scrap_logs",
             )
         }
 
@@ -86,9 +94,7 @@ def test_graph_counts_match_sql(seeded_csvs, test_engine, neo4j_driver):
             )
 
         # Address/Phone/Domain: distinct normalized keys.
-        addr_count = session.run(
-            "MATCH (n:Address) RETURN count(n) AS c"
-        ).single()["c"]
+        addr_count = session.run("MATCH (n:Address) RETURN count(n) AS c").single()["c"]
     with test_engine.connect() as conn:
         distinct_keys = conn.execute(
             text("SELECT count(DISTINCT address) FROM customers")
@@ -110,7 +116,6 @@ def _graph_counts(driver) -> dict:
     """Return node counts per label for the assertion helpers."""
     with driver.session() as session:
         rows = session.run(
-            "MATCH (n) UNWIND labels(n) AS label "
-            "RETURN label, count(*) AS c"
+            "MATCH (n) UNWIND labels(n) AS label RETURN label, count(*) AS c"
         ).data()
     return {row["label"]: row["c"] for row in rows}

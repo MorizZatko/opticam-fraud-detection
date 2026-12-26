@@ -118,12 +118,8 @@ class TimeLog(Base):
     )
 
     id: Mapped[int] = mapped_column(_Id, primary_key=True)
-    employee_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id"), nullable=False
-    )
-    project_id: Mapped[int] = mapped_column(
-        ForeignKey("projects.id"), nullable=False
-    )
+    employee_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), nullable=False)
     work_date: Mapped[date] = mapped_column(Date, nullable=False)
     clock_in: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
@@ -170,12 +166,8 @@ class Order(Base):
 
     id: Mapped[int] = mapped_column(_Id, primary_key=True)
     order_no: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
-    customer_id: Mapped[int] = mapped_column(
-        ForeignKey("customers.id"), nullable=False
-    )
-    employee_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id"), nullable=False
-    )
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id"), nullable=False)
+    employee_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     order_date: Mapped[date] = mapped_column(Date, nullable=False)
     total_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     discount_pct: Mapped[Decimal] = mapped_column(
@@ -211,9 +203,7 @@ class Component(Base):
     status: Mapped[str] = mapped_column(
         Text, nullable=False, default="stock", server_default="stock"
     )
-    order_id: Mapped[int | None] = mapped_column(
-        ForeignKey("orders.id"), nullable=True
-    )
+    order_id: Mapped[int | None] = mapped_column(ForeignKey("orders.id"), nullable=True)
 
 
 class QAProtocol(Base):
@@ -236,9 +226,7 @@ class QAProtocol(Base):
     component_id: Mapped[int] = mapped_column(
         ForeignKey("components.id"), nullable=False
     )
-    inspector_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id"), nullable=False
-    )
+    inspector_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     test_duration_sec: Mapped[int | None] = mapped_column(Integer, nullable=True)
     pass_fail: Mapped[str] = mapped_column(Text, nullable=False)
     timestamp: Mapped[datetime | None] = mapped_column(
@@ -250,14 +238,10 @@ class RMAClaim(Base):
     """Customer return / warranty claim for a component."""
 
     __tablename__ = "rma_claims"
-    __table_args__ = (
-        Index("ix_rma_claims_component_id", "component_id"),
-    )
+    __table_args__ = (Index("ix_rma_claims_component_id", "component_id"),)
 
     id: Mapped[int] = mapped_column(_Id, primary_key=True)
-    order_id: Mapped[int] = mapped_column(
-        ForeignKey("orders.id"), nullable=False
-    )
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"), nullable=False)
     component_id: Mapped[int] = mapped_column(
         ForeignKey("components.id"), nullable=False
     )
@@ -281,9 +265,7 @@ class ScrapLog(Base):
     component_id: Mapped[int] = mapped_column(
         ForeignKey("components.id"), nullable=False
     )
-    employee_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id"), nullable=False
-    )
+    employee_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     scrap_date: Mapped[date] = mapped_column(Date, nullable=False)
     reason: Mapped[str] = mapped_column(Text, nullable=False)
     approval_status: Mapped[str] = mapped_column(

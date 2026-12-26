@@ -87,9 +87,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="CSV je Tabelle plus ground_truth.json erzeugen",
         description="Erzeugt die CSV-Dateien und die Ground-Truth-Datei.",
     )
-    gen.add_argument(
-        "--seed", type=int, default=42, help="Zufallsseed (Standard: 42)"
-    )
+    gen.add_argument("--seed", type=int, default=42, help="Zufallsseed (Standard: 42)")
     gen.add_argument(
         "--scale",
         type=float,
@@ -106,13 +104,9 @@ def _build_parser() -> argparse.ArgumentParser:
     exp = sub.add_parser(
         "export-csv",
         help="CSV für den KNIME-Eingabeordner erzeugen",
-        description=(
-            "Alias von generate; schreibt in den KNIME-Eingabeordner."
-        ),
+        description=("Alias von generate; schreibt in den KNIME-Eingabeordner."),
     )
-    exp.add_argument(
-        "--seed", type=int, default=42, help="Zufallsseed (Standard: 42)"
-    )
+    exp.add_argument("--seed", type=int, default=42, help="Zufallsseed (Standard: 42)")
     exp.add_argument(
         "--scale",
         type=float,
@@ -158,13 +152,9 @@ def _build_parser() -> argparse.ArgumentParser:
     sall = sub.add_parser(
         "seed",
         help="generate + seed-sql + seed-graph in einem Lauf",
-        description=(
-            "Erzeugt die Daten und lädt sie in PostgreSQL und Neo4j."
-        ),
+        description=("Erzeugt die Daten und lädt sie in PostgreSQL und Neo4j."),
     )
-    sall.add_argument(
-        "--seed", type=int, default=42, help="Zufallsseed (Standard: 42)"
-    )
+    sall.add_argument("--seed", type=int, default=42, help="Zufallsseed (Standard: 42)")
     sall.add_argument(
         "--scale",
         type=float,

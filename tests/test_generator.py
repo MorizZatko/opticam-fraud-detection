@@ -15,7 +15,7 @@ import json as _json
 
 from generator import cli
 from app.services.graph_service import ts_to_local_minute_of_day
-from generator.noise import (NULL_TIMESTAMP_RATE, NULL_DURATION_RATE, inject_qa_noise)
+from generator.noise import NULL_TIMESTAMP_RATE, NULL_DURATION_RATE, inject_qa_noise
 from datetime import datetime
 from pydantic import ValidationError
 from generator.scenarios import build_scenarios
@@ -31,7 +31,7 @@ from generator.schemas import (
     TimeLogRow,
     UserRow,
     CustomerRow,
-   )
+)
 
 
 def test_sql_constraints_hold_rejects_bad_enum() -> None:
@@ -119,9 +119,6 @@ def test_scenario_labels_map_to_local_minutes() -> None:
     assert ts_to_local_minute_of_day(ts) == 1005
 
 
-   
-
-
 def test_scenarios_present() -> None:
     """All four ground-truth scenarios exist with the sizes from 5.3.
 
@@ -148,9 +145,7 @@ def test_scenarios_present() -> None:
     # S4 - component scrap leakage.
     assert len(gt["s4_orphan_scrap_ids"]) == 22
     assert len(gt["s4_orphan_scrap_ids_without_fk"]) > 0
-    assert set(gt["s4_orphan_scrap_ids_without_fk"]) <= set(
-        gt["s4_orphan_scrap_ids"]
-    )
+    assert set(gt["s4_orphan_scrap_ids_without_fk"]) <= set(gt["s4_orphan_scrap_ids"])
 
 
 def test_population_counts(tmp_path) -> None:
@@ -202,9 +197,7 @@ def test_population_foreign_keys_resolve(tmp_path) -> None:
     assert {r.component_id for r in pop["rma_claims"]} <= component_ids
     assert {s.component_id for s in pop["scrap_logs"]} <= component_ids
     assert {s.employee_id for s in pop["scrap_logs"]} <= user_ids
-    assert {
-        s.qa_protocol_id for s in pop["scrap_logs"] if s.qa_protocol_id
-    } <= qa_ids
+    assert {s.qa_protocol_id for s in pop["scrap_logs"] if s.qa_protocol_id} <= qa_ids
 
 
 def test_write_csvs_creates_files_and_ground_truth(tmp_path) -> None:
@@ -214,8 +207,16 @@ def test_write_csvs_creates_files_and_ground_truth(tmp_path) -> None:
     write_csvs(pop, gt, out_dir=tmp_path)
 
     for table in (
-        "departments", "users", "projects", "time_logs", "customers",
-        "orders", "components", "qa_protocols", "rma_claims", "scrap_logs",
+        "departments",
+        "users",
+        "projects",
+        "time_logs",
+        "customers",
+        "orders",
+        "components",
+        "qa_protocols",
+        "rma_claims",
+        "scrap_logs",
     ):
         assert (tmp_path / f"{table}.csv").exists()
     assert (tmp_path / "ground_truth.json").exists()
@@ -266,44 +267,40 @@ def test_cli_subcommands_registered() -> None:
     names: set[str] = set()
     for action in parser._subparsers._group_actions:  # noqa: SLF001
         names.update(action.choices.keys())
-    assert {
-        "generate", "export-csv", "seed-sql", "seed-graph", "seed"
-    } <= names
+    assert {"generate", "export-csv", "seed-sql", "seed-graph", "seed"} <= names
 
 
 def test_german_seed_summary_text() -> None:
     """The seed summary is a German sentence carrying the counts."""
-    text = cli._german_seed_summary(
-        {"users": 1050, "time_logs": 5400, "orders": 2100}
-    )
+    text = cli._german_seed_summary({"users": 1050, "time_logs": 5400, "orders": 2100})
     assert "Seed" in text
     assert "5.400" in text
 
 
 def test_deterministic_counts(tmp_path) -> None:
-       """Same seed twice -> identical counts and identical ground truth.
+    """Same seed twice -> identical counts and identical ground truth.
 
-       Plan section 5.4: ``test_deterministic_counts``. Two independent
-       builds must be byte-for-byte reproducible, which is what makes the
-       seeded demo trustworthy.
-       """
-       first = build_population(seed=42, scale=1.0)
-       second = build_population(seed=42, scale=1.0)
+    Plan section 5.4: ``test_deterministic_counts``. Two independent
+    builds must be byte-for-byte reproducible, which is what makes the
+    seeded demo trustworthy.
+    """
+    first = build_population(seed=42, scale=1.0)
+    second = build_population(seed=42, scale=1.0)
 
-       counts_first = {k: len(v) for k, v in first.items()}
-       counts_second = {k: len(v) for k, v in second.items()}
-       assert counts_first == counts_second
+    counts_first = {k: len(v) for k, v in first.items()}
+    counts_second = {k: len(v) for k, v in second.items()}
+    assert counts_first == counts_second
 
-       gt_first = build_scenarios(seed=42, scale=1.0)
-       gt_second = build_scenarios(seed=42, scale=1.0)
-       assert _json.dumps(gt_first, sort_keys=True) == _json.dumps(
-           gt_second, sort_keys=True
-       )
+    gt_first = build_scenarios(seed=42, scale=1.0)
+    gt_second = build_scenarios(seed=42, scale=1.0)
+    assert _json.dumps(gt_first, sort_keys=True) == _json.dumps(
+        gt_second, sort_keys=True
+    )
 
-       # Row content, not just counts, must be reproducible for table ids.
-       assert [u.model_dump() for u in first["users"]] == [
-           u.model_dump() for u in second["users"]
-       ]
+    # Row content, not just counts, must be reproducible for table ids.
+    assert [u.model_dump() for u in first["users"]] == [
+        u.model_dump() for u in second["users"]
+    ]
 
 
 def test_sql_constraints_hold() -> None:
@@ -331,11 +328,15 @@ def test_sql_constraints_hold() -> None:
         for q in pop["qa_protocols"]
     )
     assert {u.role for u in pop["users"]} <= {
-        "WORKER", "SALES", "QA", "MANAGER", "AUDITOR"
+        "WORKER",
+        "SALES",
+        "QA",
+        "MANAGER",
+        "AUDITOR",
     }
-    assert {u.employment_type for u in pop["users"]} <= {
-        "regular", "holiday", "leave"
-    }
+    assert {u.employment_type for u in pop["users"]} <= {"regular", "holiday", "leave"}
     assert {s.approval_status for s in pop["scrap_logs"]} <= {
-        "pending", "approved", "rejected"
+        "pending",
+        "approved",
+        "rejected",
     }

@@ -62,7 +62,7 @@ def build_scenarios(seed: int, scale: float = 1.0) -> dict:
     sales_ids = rng.sample(range(901, 981), S2_RINGS)
     rings = []
     for ring_index, sales_id in enumerate(sales_ids):
-         # A distinct shared key per ring, drawn from a small pool.
+        # A distinct shared key per ring, drawn from a small pool.
         shared_key = f"collusion-{ring_index + 1}-shared-strasse"
         customer_ids = rng.sample(range(1, 601), S2_CUSTOMERS_PER_RING)
         rings.append(
@@ -80,9 +80,9 @@ def build_scenarios(seed: int, scale: float = 1.0) -> dict:
     # --- S4: component scrap leakage ----------------------------------
     orphan_scrap_ids = rng.sample(range(1, 181), S4_ORPHAN_SCRAPS)
     # A subset that additionally has no QA protocol FK at all.
-    without_fk = sorted(
-        orphan_scrap_ids[: S4_ORPHAN_SCRAPS // 2]
-    ) if orphan_scrap_ids else []
+    without_fk = (
+        sorted(orphan_scrap_ids[: S4_ORPHAN_SCRAPS // 2]) if orphan_scrap_ids else []
+    )
 
     return {
         "s1_zero_variance_employees": sorted(zero_variance),

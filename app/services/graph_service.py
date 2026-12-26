@@ -14,7 +14,6 @@ Keeping these in one place is the explicit "single source of truth"
 requirement of the plan (Review Focus #6 - "cross-tool drift").
 """
 
-
 from __future__ import annotations
 
 import unicodedata
@@ -64,10 +63,11 @@ def ts_to_local_minute_of_day(ts: datetime) -> int:
     therefore never silently shifted across the day boundary.
     """
     if ts.tzinfo is None:
-       local = ts.replace(tzinfo=LOCAL_TZ)
+        local = ts.replace(tzinfo=LOCAL_TZ)
     else:
-       local = ts.astimezone(LOCAL_TZ)
+        local = ts.astimezone(LOCAL_TZ)
     return local.hour * 60 + local.minute
+
 
 #: Node labels and the property that uniquely identifies each node.
 #: This is the graph-side contract from plan section 4: every node is
@@ -85,6 +85,7 @@ NODE_KEY_PROPERTIES: dict[str, str] = {
     "Phone": "key",
     "Domain": "key",
 }
+
 
 def ensure_constraints(driver: Driver) -> None:
     """Create a unique constraint for every node label (idempotent).

@@ -21,7 +21,9 @@ NULL_TIMESTAMP_RATE = 0.03
 NULL_DURATION_RATE = 0.02
 
 
-def inject_qa_noise(rows: list[QAProtocolRow], rng: random.Random) -> list[QAProtocolRow]:
+def inject_qa_noise(
+    rows: list[QAProtocolRow], rng: random.Random
+) -> list[QAProtocolRow]:
     """Return copies of ``rows`` with NULL timestamps/durations injected.
 
     For each row, the timestamp is dropped with probability
@@ -34,7 +36,7 @@ def inject_qa_noise(rows: list[QAProtocolRow], rng: random.Random) -> list[QAPro
         updates: dict[str, object] = {}
         if row.timestamp is not None and rng.random() < NULL_TIMESTAMP_RATE:
             updates["timestamp"] = None
-        if (row.test_duration_sec is not None and rng.random() < NULL_DURATION_RATE):
+        if row.test_duration_sec is not None and rng.random() < NULL_DURATION_RATE:
             updates["test_duration_sec"] = None
         noisy.append(row.model_copy(update=updates) if updates else row)
     return noisy

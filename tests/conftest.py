@@ -29,6 +29,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import httpx
+import httpx
 import pytest
 from alembic.config import Config
 from sqlalchemy import create_engine, text
@@ -108,6 +110,46 @@ def _truncate_all(session: Session) -> None:
     session.commit()
 
 
+@pytest.fixture()
+def anyio_backend():
+    """Run anyio-marked tests only on asyncio (trio is not installed)."""
+    return "asyncio"
+
+
+@pytest.fixture()
+async def app_client(test_engine: Engine):
+    """Async httpx client bound to the app under test.
+
+    A fresh app is created and its DB dependency is overridden to use
+    the migrated ``opticam_test`` engine, so auth/API tests never touch
+    the dev database. ``httpx.ASGITransport`` (httpx 0.29) is async-only,
+    hence the async fixture plus ``@pytest.mark.anyio`` on the tests.
+    """
+    from app.db import get_session
+    from app.main import create_app
+    from sqlalchemy.orm import sessionmaker as _sessionmaker
+
+    app = create_app()
+    testing_session = _sessionmaker(bind=test_engine, future=True)
+
+    def _override_get_session():
+        session = testing_session()
+        try:
+            yield session
+        finally:
+            session.close()
+
+    app.dependency_overrides[get_session] = _override_get_session
+
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(
+        transport=transport, base_url="http://testserver"
+    ) as client:
+        yield client
+
+    app.dependency_overrides.clear()
+
+
 @pytest.fixture(scope="session")
 def neo4j_driver():
     """Session-scoped Neo4j driver, skipped when the container is down.
@@ -134,3 +176,5 @@ def neo4j_driver():
         pytest.skip(f"Neo4j not reachable at {settings.neo4j_uri}: {exc}")
     yield driver
     driver.close()
+
+

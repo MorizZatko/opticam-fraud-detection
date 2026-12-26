@@ -25,7 +25,11 @@ from pathlib import Path
 from faker import Faker
 
 from generator.noise import inject_qa_noise
-from generator.scenarios import (S1_UNLIMITED_SHIFTERS, S1_ZERO_VARIANCE_EMPLOYEES, build_scenarios,)
+from generator.scenarios import (
+    S1_UNLIMITED_SHIFTERS,
+    S1_ZERO_VARIANCE_EMPLOYEES,
+    build_scenarios,
+)
 from generator.schemas import (
     ComponentRow,
     CustomerRow,
@@ -110,8 +114,7 @@ def build_population(seed: int, scale: float = 1.0) -> dict[str, list]:
 
     # --- departments ---------------------------------------------------
     departments = [
-        DepartmentRow(id=i + 1, name=DEPARTMENT_NAMES[i])
-        for i in range(DEPARTMENTS)
+        DepartmentRow(id=i + 1, name=DEPARTMENT_NAMES[i]) for i in range(DEPARTMENTS)
     ]
     dept_ids = [d.id for d in departments]
 
@@ -140,7 +143,7 @@ def build_population(seed: int, scale: float = 1.0) -> dict[str, list]:
                     is_active=True,
                     employment_type="regular",
                 )
-               )
+            )
     user_ids = [u.id for u in users]
     worker_ids = [u.id for u in users if u.role == "WORKER"]
     sales_ids = [u.id for u in users if u.role == "SALES"]
@@ -165,7 +168,7 @@ def build_population(seed: int, scale: float = 1.0) -> dict[str, list]:
             capped_by_dept.setdefault(p.department_id, []).append(p.id)
 
     # --- time_logs -----------------------------------------------------
-     # The S1 scenario overlay appends flat 8.00h logs for its employees,
+    # The S1 scenario overlay appends flat 8.00h logs for its employees,
     # so the random base is sized down by exactly that reserve. Total
     # time_logs then matches the plan volume (section 5.1: 5,400).
     workdays = _workdays(60)
@@ -213,7 +216,7 @@ def build_population(seed: int, scale: float = 1.0) -> dict[str, list]:
                 domain=None,
             )
         )
-           
+
     customer_ids = [c.id for c in customers]
 
     # --- orders --------------------------------------------------------
@@ -340,13 +343,10 @@ def build_population(seed: int, scale: float = 1.0) -> dict[str, list]:
         capped_by_dept=capped_by_dept,
     )
 
-     # Guarantee the exact plan volume (section 5.1: 5,400). A rare
+    # Guarantee the exact plan volume (section 5.1: 5,400). A rare
     # (employee, project, date) collision in the scenario overlay could
     # leave us one short, so top up with fresh, unique combinations.
-    used = {
-        (t.employee_id, t.project_id, t.work_date)
-        for t in population["time_logs"]
-    }
+    used = {(t.employee_id, t.project_id, t.work_date) for t in population["time_logs"]}
     while len(population["time_logs"]) < n(TIME_LOGS):
         emp = rng.choice(worker_ids)
         proj = rng.choice(project_ids)
@@ -366,7 +366,6 @@ def build_population(seed: int, scale: float = 1.0) -> dict[str, list]:
                 status=rng.choice(TIME_LOG_STATUSES),
             )
         )
-
 
     return population
 
@@ -392,9 +391,7 @@ def _apply_scenarios(
     # The scenario ids are pinned for scale 1.0 (plan section 5.3). When
     # the population is scaled down those ids may not exist; keep only
     # the ones present so we never write a dangling foreign key.
-    valid_worker_ids = {
-        u.id for u in population["users"] if u.role == "WORKER"
-    }
+    valid_worker_ids = {u.id for u in population["users"] if u.role == "WORKER"}
     valid_qa_ids = {u.id for u in population["users"] if u.role == "QA"}
 
     # --- S1: moral hazard time tracking --------------------------------
@@ -464,7 +461,10 @@ def _apply_scenarios(
             cust.domain = shared
         ring_customers = set(ring["customer_ids"])
         for order in orders:
-            if order.customer_id in ring_customers and order.employee_id == ring["employee_id"]:
+            if (
+                order.customer_id in ring_customers
+                and order.employee_id == ring["employee_id"]
+            ):
                 order.discount_pct = Decimal(str(round(rng.uniform(26.0, 45.0), 2)))
 
     # --- S3: QA calibration rush ---------------------------------------
@@ -500,7 +500,9 @@ def _apply_scenarios(
         scrap.qa_protocol_id = None if scrap_id in without_fk else scrap.qa_protocol_id
 
 
-def write_csvs(population: dict[str, list], ground_truth: dict, *, out_dir: Path | str) -> None:
+def write_csvs(
+    population: dict[str, list], ground_truth: dict, *, out_dir: Path | str
+) -> None:
     """Write one CSV per table plus ``ground_truth.json`` into ``out_dir``.
 
     The directory is created if missing. CSV column order follows the
@@ -523,8 +525,7 @@ def write_csvs(population: dict[str, list], ground_truth: dict, *, out_dir: Path
                 # so downstream CSV readers (pandas, KNIME) see a proper
                 # missing value.
                 values = [
-                    "" if row.model_dump()[col] is None
-                    else str(row.model_dump()[col])
+                    "" if row.model_dump()[col] is None else str(row.model_dump()[col])
                     for col in header
                 ]
                 fh.write(",".join(values) + "\n")

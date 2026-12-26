@@ -2,5 +2,13 @@
     "python-envs.defaultEnvManager": "ms-python.python:conda",
     "python-envs.defaultPackageManager": "ms-python.python:conda",
     "python.defaultInterpreterPath": "C:\\Users\\moriz\\AppData\\Local\\pypoetry\\Cache\\virtualenvs\\opticam-1TJDgBS0-py3.11\\Scripts\\python.exe",
-    "python.terminal.useEnvFile": true
+    "python.terminal.useEnvFile": true,
+    "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            "source.fixAll.ruff": "explicit",
+            "source.organizeImports.ruff": "explicit"
+        }
+    }
 }

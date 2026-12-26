@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,6 +23,14 @@ class Settings(BaseSettings):
     neo4j_password: str = "opticam123"
     jwt_secret: str = "change-me"
     jwt_expire_hours: int = 8
+    env: str = "dev"
 
 
-settings = Settings()
+@lru_cache
+def get_settings() -> Settings:
+    """Return the cached application settings (plan section 8.1)."""
+    return Settings()
+
+
+#: Convenience alias for modules that import the settings directly.
+settings = get_settings()

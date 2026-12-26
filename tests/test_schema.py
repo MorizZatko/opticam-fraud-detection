@@ -60,9 +60,7 @@ def test_constraints_reject_invalid_role(db_session):
 
 def test_valid_discount_row_is_accepted(db_session):
     """``discount_pct=25`` is within range and must be stored (plan 3)."""
-    db_session.execute(
-        text("INSERT INTO departments (name) VALUES ('Engineering')")
-    )
+    db_session.execute(text("INSERT INTO departments (name) VALUES ('Engineering')"))
     dept_id = db_session.execute(
         text("SELECT id FROM departments WHERE name = 'Engineering'")
     ).scalar_one()

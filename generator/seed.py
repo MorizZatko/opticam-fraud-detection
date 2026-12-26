@@ -30,10 +30,10 @@ import pandas as pd
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from app.services.graph_service import (
-       ensure_constraints,
-       normalize_address_key,
-       ts_to_local_minute_of_day,
-   )
+    ensure_constraints,
+    normalize_address_key,
+    ts_to_local_minute_of_day,
+)
 
 from app import models
 
@@ -75,7 +75,7 @@ def _truncate_all(engine: Engine) -> None:
                 + ", ".join(reversed(TABLE_ORDER))
                 + " RESTART IDENTITY CASCADE"
             )
-    )
+        )
 
 
 def _advance_sequences(engine: Engine) -> None:
@@ -143,7 +143,9 @@ def _read_table(csv_path: Path, model_cls: type) -> list[dict]:
     return rows
 
 
-def seed_sql(engine: Engine, *, replace: bool = False, csv_dir: Path | str) -> dict[str, int]:
+def seed_sql(
+    engine: Engine, *, replace: bool = False, csv_dir: Path | str
+) -> dict[str, int]:
     """Load the CSVs in ``csv_dir`` into PostgreSQL.
 
     ``engine`` is passed in (dependency injection) so the caller - the
@@ -157,7 +159,7 @@ def seed_sql(engine: Engine, *, replace: bool = False, csv_dir: Path | str) -> d
     csv_dir = Path(csv_dir)
     counts: dict[str, int] = {}
     if replace:
-         _truncate_all(engine)
+        _truncate_all(engine)
 
     with engine.begin() as conn:
         for table in TABLE_ORDER:
@@ -173,8 +175,10 @@ def seed_sql(engine: Engine, *, replace: bool = False, csv_dir: Path | str) -> d
     _advance_sequences(engine)
     return counts
 
+
 #: Batch size for UNWIND inserts (plan section 4).
 GRAPH_BATCH = 500
+
 
 def _read_csv_rows(csv_dir: Path, table: str) -> list[dict[str, str]]:
     """Read a CSV table as raw string rows (no typing)."""
@@ -270,14 +274,8 @@ def _load_nodes(driver, csv_dir: Path) -> None:
     )
 
     # Address / Phone / Domain (shared identifier nodes)
-    addresses = [
-        {"key": c["address_key"]}
-        for c in customers
-        if c["address_key"]
-    ]
-    run_batched(
-        "UNWIND $rows AS row MERGE (n:Address {key: row.key})", addresses
-    )
+    addresses = [{"key": c["address_key"]} for c in customers if c["address_key"]]
+    run_batched("UNWIND $rows AS row MERGE (n:Address {key: row.key})", addresses)
     phones = [{"key": c["phone_key"]} for c in customers if c["phone_key"]]
     run_batched("UNWIND $rows AS row MERGE (n:Phone {key: row.key})", phones)
     domains = [{"key": c["domain_key"]} for c in customers if c["domain_key"]]
@@ -381,7 +379,7 @@ def _load_relationships(driver, csv_dir: Path) -> None:
     def run(query: str, rows: list[dict]) -> None:
         with driver.session() as session:
             for chunk in _in_batches(rows):
-                 session.run(query, rows=chunk)
+                session.run(query, rows=chunk)
 
     # Employee -[:HANDLED]-> Order
     orders = _read_csv_rows(csv_dir, "orders")
@@ -452,7 +450,7 @@ def _load_relationships(driver, csv_dir: Path) -> None:
         "MATCH (d:Domain {key: row.domain}) "
         "MERGE (c)-[:USES_DOMAIN]->(d)",
         uses_domain,
-       )
+    )
 
     # Component -[:PART_OF]-> Order
     components = _read_csv_rows(csv_dir, "components")
@@ -486,8 +484,7 @@ def _load_relationships(driver, csv_dir: Path) -> None:
     # Component -[:RETURNED_IN]-> RMAClaim and Order -[:HAS_CLAIM]-> RMAClaim
     claims = _read_csv_rows(csv_dir, "rma_claims")
     returned = [
-        {"comp": _to_int(r["component_id"]), "claim": _to_int(r["id"])}
-        for r in claims
+        {"comp": _to_int(r["component_id"]), "claim": _to_int(r["id"])} for r in claims
     ]
     run(
         "UNWIND $rows AS row "
@@ -524,13 +521,20 @@ def seed_graph(driver, *, csv_dir: Path | str) -> dict[str, int]:
     _load_relationships(driver, csv_dir)
 
     labels = (
-        "Employee", "Customer", "Order", "Component",
-        "QAProtocol", "RMAClaim", "Address", "Phone", "Domain",
+        "Employee",
+        "Customer",
+        "Order",
+        "Component",
+        "QAProtocol",
+        "RMAClaim",
+        "Address",
+        "Phone",
+        "Domain",
     )
     counts: dict[str, int] = {}
     with driver.session() as session:
         for label in labels:
             counts[label] = session.run(
-                 f"MATCH (n:{label}) RETURN count(n) AS c"
+                f"MATCH (n:{label}) RETURN count(n) AS c"
             ).single()["c"]
     return counts

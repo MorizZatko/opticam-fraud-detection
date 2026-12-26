@@ -6,11 +6,17 @@ day). The SQL detector, the Neo4j loader and KNIME must all compute
 the same value, so the exact semantics are pinned here (Review Focus
 #6 - "cross-tool drift").
 """
+
 import pytest
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from app.services.graph_service import (normalize_address_key,ts_to_local_minute_of_day, NODE_KEY_PROPERTIES, ensure_constraints)
+from app.services.graph_service import (
+    normalize_address_key,
+    ts_to_local_minute_of_day,
+    NODE_KEY_PROPERTIES,
+    ensure_constraints,
+)
 
 
 def test_normalize_address_key_and_local_minute() -> None:
@@ -38,12 +44,6 @@ def test_ensure_constraints_is_idempotent(neo4j_driver) -> None:
             "SHOW CONSTRAINTS YIELD name, labelsOrTypes, properties"
         ).data()
 
-    actual = {
-        (tuple(row["labelsOrTypes"]), tuple(row["properties"]))
-        for row in rows
-    }
-    expected = {
-        ((label,), (prop,))
-        for label, prop in NODE_KEY_PROPERTIES.items()
-    }
+    actual = {(tuple(row["labelsOrTypes"]), tuple(row["properties"])) for row in rows}
+    expected = {((label,), (prop,)) for label, prop in NODE_KEY_PROPERTIES.items()}
     assert expected <= actual
